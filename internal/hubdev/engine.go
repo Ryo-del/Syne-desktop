@@ -42,6 +42,10 @@ type Engine struct {
 	view   atomic.Value // View
 
 	cacheDir string
+
+	arch    *hub.ArchiveState // последнее проверенное состояние реестра архива организации
+	archAt  time.Time
+	archErr error
 }
 
 func New(cloud Cloud, keys KeyStore, store Storage) *Engine {
@@ -565,7 +569,11 @@ func (e *Engine) target(ctx context.Context, peer string) (sendTarget, error) {
 	if e.own != nil {
 		rcpts = append(rcpts, e.own.ActiveDevices(e.now())...)
 	}
-	return sendTarget{rcpts: rcpts, context: chatContext(e.data.Login, peer), to: peer}, nil
+	arch, err := e.archiveRecipients(ctx, false, []string{peer})
+	if err != nil {
+		return sendTarget{}, err
+	}
+	return sendTarget{rcpts: append(rcpts, arch...), context: chatContext(e.data.Login, peer), to: peer}, nil
 }
 
 func (e *Engine) groupTarget(ctx context.Context, group int64) (sendTarget, error) {
@@ -606,6 +614,11 @@ func (e *Engine) groupTarget(ctx context.Context, group int64) (sendTarget, erro
 	if len(rcpts) == 0 {
 		return sendTarget{}, FormatError("у участников группы нет доверенных устройств")
 	}
+	arch, err := e.archiveRecipients(ctx, true, roster.Members)
+	if err != nil {
+		return sendTarget{}, err
+	}
+	rcpts = append(rcpts, arch...)
 	return sendTarget{rcpts: rcpts, context: []byte(fmt.Sprintf("grp:%d", group)), group: group, groupName: roster.Name, members: roster.Members}, nil
 }
 

@@ -267,3 +267,17 @@ export async function saveUpdateSettings(s: { enabled: boolean; auto_install: bo
 export async function installUpdate(): Promise<void> {
   await request("/update/install", { method: "POST" });
 }
+
+// ── архив организации и экспорт переписки (файл 16) ──
+export interface ArchiveInfo {
+  enabled: boolean;
+  scope?: "all" | "groups";
+  org?: string;
+  since?: number;
+  changed?: boolean;
+}
+export const hubArchiveInfo = () => json<ArchiveInfo>("/hub/archive");
+export const hubArchiveAccept = () => json<HubState>("/hub/archive/accept", send("POST", {}));
+export const hubChatArchived = (peer: string) => json<{ archived: boolean }>(`/hub/archive/chat${qs({ peer })}`);
+export const hubExport = (peer: string, format: "txt" | "json", dest: string) =>
+  json<HubState>("/hub/export", send("POST", { peer, format, dest }));

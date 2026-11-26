@@ -85,6 +85,19 @@ export function AccountPanel({ user, quota }: { user: User; quota: Quota | null 
 /** Устройства Key Hub: подтверждение новых, повышение, отзыв, отключение этого компьютера. */
 export function HubPanel({ hub, onHub, onSignedOut }: { hub: HubState | null; onHub: (s: HubState) => void; onSignedOut: (s: AuthState) => void }) {
   const [error, setError] = useState("");
+  const [archive, setArchive] = useState<api.ArchiveInfo | null>(null);
+  const ready = hub?.view?.state === "ready";
+  useEffect(() => {
+    if (!ready) return;
+    let dead = false;
+    const load = () => void api.hubArchiveInfo().then((a) => !dead && setArchive(a)).catch(() => {});
+    load();
+    const timer = window.setInterval(load, 15000);
+    return () => {
+      dead = true;
+      window.clearInterval(timer);
+    };
+  }, [ready]);
   const act = async (fn: () => Promise<HubState>) => {
     try {
       onHub(await fn());
@@ -109,6 +122,29 @@ export function HubPanel({ hub, onHub, onSignedOut }: { hub: HubState | null; on
 
   return (
     <div className="settings-panel">
+      {archive ? (
+        <section className="settings-section-card">
+          <strong>Архив организации</strong>
+          {archive.changed ? (
+            <>
+              <div className="settings-form-error">
+                Ключ архива вашей организации изменился. Пока вы не подтвердите это, сообщения не отправляются. Подтверждайте, только если администратор колледжа сообщил о замене.
+              </div>
+              <button className="fx-link" onClick={() => act(() => api.hubArchiveAccept())}>Подтвердить новый ключ архива</button>
+            </>
+          ) : archive.enabled ? (
+            <div className="settings-form-hint">
+              Ваша организация «{archive.org}» архивирует переписку внутри организации
+              ({archive.scope === "groups" ? "только групповые чаты" : "все чаты организации"})
+              с {archive.since ? fmtDate(new Date(archive.since * 1000).toISOString()) : ""}. Копии сообщений хранятся в
+              зашифрованном виде у организации; разработчик Syne ключей не имеет. Сообщения до этой даты не архивируются.
+            </div>
+          ) : (
+            <div className="settings-form-hint">Архивирование переписки организацией не включено.</div>
+          )}
+        </section>
+      ) : null}
+
       <section className="settings-section-card">
         {error ? <div className="settings-form-error">{error}</div> : null}
 

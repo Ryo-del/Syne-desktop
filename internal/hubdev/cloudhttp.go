@@ -135,6 +135,18 @@ func (h HTTPCloud) Registry(ctx context.Context, login string, after uint64) ([]
 	return r.Entries, err
 }
 
+// Archive — публичный реестр архивных ключей организации; 404 — архива нет.
+func (h HTTPCloud) Archive(ctx context.Context) ([]hub.ArchiveRecord, error) {
+	var r struct {
+		Archive []hub.ArchiveRecord `json:"archive"`
+	}
+	err := h.authed(ctx, "GET", "hub/archive", "", nil, &r)
+	if ce, ok := err.(*CodeError); ok && ce.Status == 404 {
+		return nil, nil
+	}
+	return r.Archive, err
+}
+
 func (h HTTPCloud) RequestRegistration(ctx context.Context, req hub.CertRequest) error {
 	return h.authed(ctx, "POST", "hub/requests", "", map[string]any{"req": req}, nil)
 }

@@ -365,6 +365,35 @@ func (h *hubService) register(mux *http.ServeMux) {
 		}
 		return nil
 	}))
+	// Архив организации и экспорт переписки (файл 16).
+	mux.HandleFunc("/hub/archive", func(w http.ResponseWriter, r *http.Request) {
+		e := h.get()
+		if e == nil {
+			writeJSON(w, 200, hubdev.ArchiveInfo{})
+			return
+		}
+		writeJSON(w, 200, e.ArchiveInfo(r.Context()))
+	})
+	mux.HandleFunc("/hub/archive/accept", h.post(func(ctx context.Context, e *hubdev.Engine, r *http.Request) error {
+		e.AcceptArchive()
+		return nil
+	}))
+	mux.HandleFunc("/hub/archive/chat", func(w http.ResponseWriter, r *http.Request) {
+		e := h.get()
+		archived := e != nil && e.ChatArchived(r.Context(), r.URL.Query().Get("peer"))
+		writeJSON(w, 200, map[string]bool{"archived": archived})
+	})
+	mux.HandleFunc("/hub/export", h.post(func(ctx context.Context, e *hubdev.Engine, r *http.Request) error {
+		var in struct{ Peer, Format, Dest string }
+		if err := readJSON(r, &in); err != nil || in.Peer == "" || in.Dest == "" {
+			return errBad
+		}
+		_, data, err := e.Export(ctx, in.Peer, in.Format)
+		if err != nil {
+			return err
+		}
+		return writeExport(in.Dest, data)
+	}))
 	mux.HandleFunc("/hub/safety", func(w http.ResponseWriter, r *http.Request) {
 		e := h.get()
 		if e == nil {
@@ -451,4 +480,17 @@ func writeHubErr(w http.ResponseWriter, err error) {
 	default:
 		writeJSON(w, 400, map[string]string{"error": "hub", "message": err.Error()})
 	}
+}
+
+// writeExport пишет выгрузку в файл, выбранный пользователем в системном окне «Сохранить как»,
+// не заменяя существующий файл молча (окно уже спросило подтверждение у человека).
+func writeExport(dest string, data []byte) error {
+	if dest == "" || !filepath.IsAbs(dest) {
+		return errBad
+	}
+	tmp := dest + ".part"
+	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, dest)
 }

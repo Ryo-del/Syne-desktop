@@ -50,6 +50,7 @@ type fakeCloud struct {
 	inbox    []hub.InboxItem
 	nextID   int64
 	notBound bool
+	archive  []hub.ArchiveRecord // реестр архива организации (nil — архива нет)
 
 	blobs    map[string][]byte
 	complete map[string]bool
@@ -61,6 +62,11 @@ func (f *fakeCloud) Me(ctx context.Context) (string, string, error) {
 		return "", "", &CodeError{Code: "not_bound", Message: "x", Status: 404}
 	}
 	return f.me, "Колледж", nil
+}
+func (f *fakeCloud) Archive(context.Context) ([]hub.ArchiveRecord, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.archive, nil
 }
 func (f *fakeCloud) People(context.Context) ([]Person, error) { return nil, nil }
 func (f *fakeCloud) Groups(context.Context) (GroupsResponse, error) {

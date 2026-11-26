@@ -54,6 +54,8 @@ type Cloud interface {
 	PostOp(ctx context.Context, op hub.CloudOp) error
 	PostInbox(ctx context.Context, p hub.InboxPost) error
 	FetchInbox(ctx context.Context, login string, after int64, key *hub.DeviceKey) ([]hub.InboxItem, error)
+	// Archive — публичный реестр архивных ключей организации (файл 16); (nil, nil) — архива нет.
+	Archive(ctx context.Context) ([]hub.ArchiveRecord, error)
 
 	// Вложения (файл 13).
 	Limits(ctx context.Context) (Limits, error)
@@ -81,6 +83,7 @@ type localData struct {
 	Pins             map[string]hub.Pin `json:"pins,omitempty"`
 	RosterKeyPinned  []byte             `json:"roster_key_pinned,omitempty"`
 	RosterKeyPending []byte             `json:"roster_key_pending,omitempty"`
+	ArchivePin       string             `json:"archive_pin,omitempty"` // закреплённый отпечаток распорядителя архива
 	Cursor           int64              `json:"cursor,omitempty"`
 	Messages         []Message          `json:"messages,omitempty"`
 }

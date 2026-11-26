@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { baseName } from "../../files/hidden";
 import { sendLocalFiles, sendServerFiles, type ChatTarget } from "../../files/sendAttachment";
 import { useTransfers } from "../../files/useTransfers";
+import { save as pickSave } from "@tauri-apps/plugin-dialog";
+import { hubChatArchived, hubExport } from "../../lib/api";
 import { onNativeFileDrop, pickLocalFiles } from "../../lib/desktop";
 import FilesPickerDialog, { type PickedFile } from "../files/FilesPickerDialog";
 import Attachment from "./Attachment";
@@ -145,6 +147,38 @@ export default function ChatArea({
     };
   }, []);
 
+  // Архив организации: пометка «архивируется» и выгрузка переписки пользователем (файл 16).
+  const hubPeer = selectedChat?.chat_id.startsWith("hub:") ? selectedChat.chat_id.slice(4) : "";
+  const [archived, setArchived] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  useEffect(() => {
+    setArchived(false);
+    setExportOpen(false);
+    if (!hubPeer) return;
+    let dead = false;
+    void hubChatArchived(hubPeer)
+      .then((r) => {
+        if (!dead) setArchived(r.archived);
+      })
+      .catch(() => {});
+    return () => {
+      dead = true;
+    };
+  }, [hubPeer]);
+
+  async function doExport(format: "txt" | "json") {
+    setExportOpen(false);
+    if (!hubPeer) return;
+    try {
+      const dest = await pickSave({ defaultPath: `${selectedChat?.title ?? "chat"}.${format}` });
+      if (!dest) return;
+      await hubExport(hubPeer, format, dest);
+      onNotify(`Переписка сохранена: ${dest}`, "info");
+    } catch (err) {
+      onNotify(`Не удалось выгрузить переписку: ${err instanceof Error ? err.message : String(err)}`, "error");
+    }
+  }
+
   return (
     <div ref={rootRef} className={`main-chat main-chat-layout${dropActive ? " drop-active" : ""}`}>
       <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
@@ -156,10 +190,33 @@ export default function ChatArea({
               ) : (
                 <h2>Select a chat</h2>
               )}
+              {selectedChat && archived ? (
+                <span
+                  className="archive-badge"
+                  title="Этот чат архивируется организацией: копия шифртекста сообщений хранится у вашего колледжа, доступ — только уполномоченным сотрудникам по документированному основанию."
+                >
+                  Архивируется
+                </span>
+              ) : null}
             </div>
           </div>
 
-          <div className="chat-header-right">{selectedChat ? headerAction : null}</div>
+          <div className="chat-header-right">
+            {hubPeer ? (
+              <div className="export-menu-wrap">
+                <button className="kebab-btn" onClick={() => setExportOpen(!exportOpen)} title="Выгрузить переписку" aria-label="Выгрузить переписку">
+                  ⤓
+                </button>
+                {exportOpen ? (
+                  <div className="export-menu" role="menu">
+                    <button type="button" role="menuitem" onClick={() => void doExport("txt")}>Текст (.txt)</button>
+                    <button type="button" role="menuitem" onClick={() => void doExport("json")}>JSON с подписью (.json)</button>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+            {selectedChat ? headerAction : null}
+          </div>
         </div>
 
         {banner}
