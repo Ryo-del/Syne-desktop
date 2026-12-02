@@ -59,6 +59,18 @@ fn open_temp_dir() -> Result<String, String> {
 /// Показывает системное окно «Открыть с помощью». Открывает только файлы из
 /// нашей временной папки: интерфейс не может использовать команду, чтобы
 /// запустить произвольный файл на компьютере.
+/// Opens a saved attachment only after the user presses Open in its notification.
+#[tauri::command]
+fn open_downloaded_file(path: String) -> Result<(), String> {
+    let file = PathBuf::from(&path)
+        .canonicalize()
+        .map_err(|e| format!("file is unavailable: {e}"))?;
+    if !file.is_file() {
+        return Err("the downloaded file is unavailable".to_string());
+    }
+    spawn_open_as(&file)
+}
+
 #[tauri::command]
 fn open_with_dialog(path: String) -> Result<(), String> {
     let dir = open_dir()
@@ -797,6 +809,7 @@ fn main() {
             set_app_icon,
             open_temp_dir,
             open_with_dialog,
+            open_downloaded_file,
             get_workspace_dir,
             workspace_subdir,
             workspace_create_empty,
