@@ -489,7 +489,7 @@ export default function SettingsPopover({
                 </label>
                 <label className="settings-field">
                   <span>{t("system.autoLogoutHours")}</span>
-                  <input className="settings-input" type="number" min={1} max={24} step={1} value={hoursInput} disabled={!autoLogoutEnabled}
+                  <input className="settings-input settings-auto-logout-hours" type="number" min={1} max={24} step={1} value={hoursInput} disabled={!autoLogoutEnabled}
                     onChange={(event) => setHoursInput(event.target.value)} onBlur={commitHours}
                     onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); commitHours(); } }} />
                 </label>
