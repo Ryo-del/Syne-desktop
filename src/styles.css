@@ -2394,3 +2394,6 @@ select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+.download-toast-actions { display: flex; align-items: center; gap: 20px; }
+.download-toast-actions button:disabled { opacity: 0.6; cursor: default; }

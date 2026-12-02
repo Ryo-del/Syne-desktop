@@ -1,3 +1,4 @@
+import DownloadToast from "./components/common/DownloadToast";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { sendNotification } from "@tauri-apps/plugin-notification";
 import { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
@@ -588,6 +589,7 @@ export default function App() {
         </div>
       ) : null}
 
+      <DownloadToast />
       <ErrorToast error={error} kind={toastKind} errorToastKey={errorToastKey} onClose={() => setErrorText("")} />
 
       <ContextMenus

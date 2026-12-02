@@ -1,3 +1,4 @@
+import { notifyChatDownload } from "../common/DownloadToast";
 import { save as pickSave } from "@tauri-apps/plugin-dialog";
 import { useEffect, useRef, useState } from "react";
 import { formatBytes } from "../../files/format";
@@ -63,7 +64,8 @@ export default function Attachment({ att, cardOnly, onNotify }: Props) {
         setNote("");
         await api.hubSaveAttachment(att.id, dest);
         setNote("сохранено");
-        onNotify(`Сохранено: ${dest}`, "info");
+        onNotify("", "info");
+        notifyChatDownload(att.name, dest);
       } else {
         setBusy(true);
         const href = URL.createObjectURL(await fetchBlob(att));
