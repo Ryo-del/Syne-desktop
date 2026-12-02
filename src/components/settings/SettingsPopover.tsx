@@ -1,3 +1,4 @@
+import { playNotificationSound } from "../../lib/notify";
 import { useEffect, useState } from "react";
 import type {
   AppIconId,
@@ -257,14 +258,15 @@ export default function SettingsPopover({
                   />
                 </label>
 
-                <label className="settings-field">
-                  <span>
+                <div className="settings-field">
+                  <label htmlFor="notification-sound">
                     {t(
                       "notifications.sound",
                     )}
-                  </span>
+                  </label>
 
-                  <select
+                  <div className="notification-sound-controls">
+                  <select id="notification-sound"
                     value={
                       notificationSound
                     }
@@ -291,7 +293,20 @@ export default function SettingsPopover({
                       ),
                     )}
                   </select>
-                </label>
+                  <button
+                    type="button"
+                    className="notification-sound-preview"
+                    title={t("notifications.testSound")}
+                    aria-label={t("notifications.testSound")}
+                    disabled={notificationSound === "none"}
+                    onClick={() => playNotificationSound(notificationSound)}
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m9 5 11 7-11 7V5Z" />
+                    </svg>
+                  </button>
+                  </div>
+                </div>
               </section>
             </div>
           ) : activeSettingsSection ===
