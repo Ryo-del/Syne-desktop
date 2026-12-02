@@ -116,13 +116,14 @@ export const putSettings = (s: Record<string, unknown>) =>
 // ── файлы ──
 export const listFiles = async (parentId: string | null) =>
   (await json<{ files: CloudFile[] }>(`/cloud/files${qs({ parent_id: parentId ?? undefined })}`)).files;
-export const getFile = async (id: string) => (await json<{ file: CloudFile }>(`/cloud/files/${id}`)).file;
-export const createFolder = (parentId: string | null, name: string) =>
-  json<{ file: CloudFile }>("/cloud/files/folders", send("POST", { parent_id: parentId, name }));
-export const renameFile = (id: string, name: string) =>
-  json<{ file: CloudFile }>(`/cloud/files/${id}`, send("PATCH", { name }));
-export const moveFile = (id: string, parentId: string | null) =>
-  json<{ file: CloudFile }>(`/cloud/files/${id}`, send("PATCH", { parent_id: parentId }));
+export const getFile = (id: string) => json<CloudFile>(`/cloud/files/${id}`);
+// These endpoints return the file directly; keep the mutation wrapper used by callers.
+export const createFolder = async (parentId: string | null, name: string) =>
+  ({ file: await json<CloudFile>("/cloud/files/folders", send("POST", { parent_id: parentId, name })) });
+export const renameFile = async (id: string, name: string) =>
+  ({ file: await json<CloudFile>(`/cloud/files/${id}`, send("PATCH", { name })) });
+export const moveFile = async (id: string, parentId: string | null) =>
+  ({ file: await json<CloudFile>(`/cloud/files/${id}`, send("PATCH", { parent_id: parentId })) });
 export const trashFile = (id: string) => request(`/cloud/files/${id}`, send("DELETE"));
 export const listVersions = async (id: string) =>
   (await json<{ versions: FileVersion[] }>(`/cloud/files/${id}/versions`)).versions;
