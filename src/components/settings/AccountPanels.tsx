@@ -53,7 +53,7 @@ export function AccountPanel({ user, quota }: { user: User; quota: Quota | null 
       ) : null}
 
       <section className="settings-section-card">
-        <strong>Входы в аккаунт</strong>
+        <strong>Активные сеансы</strong>
         {error ? <div className="settings-form-error">{error}</div> : null}
         {devices?.map((d) => (
           <div className="dk-device" key={d.id}>
@@ -68,11 +68,11 @@ export function AccountPanel({ user, quota }: { user: User; quota: Quota | null 
                   await api.revokeDevice(d.id);
                   await load();
                 } catch (e) {
-                  setError(e instanceof Error ? e.message : "Не удалось завершить вход");
+                  setError(e instanceof Error ? e.message : "Не удалось завершить сеанс");
                 }
               }}
             >
-              Завершить вход
+              Завершить сеанс
             </button>
           </div>
         ))}
