@@ -87,6 +87,7 @@ export const TRANSLATIONS: Record<
     "notifications.enabled": "Уведомления",
     "notifications.preview": "Предпросмотр",
     "notifications.sound": "Звук",
+    "notifications.testSound": "Прослушать выбранный звук",
     "notifications.enabledMeta":
       "Показывать уведомления о новых сообщениях",
     "notifications.previewMeta":
@@ -282,6 +283,7 @@ export const TRANSLATIONS: Record<
     "notifications.enabled": "Notifications",
     "notifications.preview": "Preview",
     "notifications.sound": "Sound",
+    "notifications.testSound": "Preview selected sound",
     "notifications.enabledMeta":
       "Show notifications for new messages",
     "notifications.previewMeta":
@@ -477,6 +479,7 @@ export const TRANSLATIONS: Record<
     "notifications.enabled": "Notifications",
     "notifications.preview": "Aperçu",
     "notifications.sound": "Son",
+    "notifications.testSound": "Écouter le son sélectionné",
     "notifications.enabledMeta":
       "Afficher les notifications des nouveaux messages",
     "notifications.previewMeta":
@@ -678,6 +681,7 @@ export const TRANSLATIONS: Record<
     "notifications.preview":
       "Vorschau",
     "notifications.sound": "Ton",
+    "notifications.testSound": "Ausgewählten Ton anhören",
     "notifications.enabledMeta":
       "Benachrichtigungen für neue Nachrichten anzeigen",
     "notifications.previewMeta":

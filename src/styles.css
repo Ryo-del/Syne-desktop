@@ -2406,3 +2406,22 @@ select:focus-visible {
 .export-menu button:hover {
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
+
+/* Preview uses the same sound as message notifications. */
+.notification-sound-controls { display: flex; align-items: stretch; gap: 8px; }
+.notification-sound-controls select { flex: 1; min-width: 0; width: auto; }
+.notification-sound-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.notification-sound-preview:hover:not(:disabled) { color: var(--ink); border-color: var(--accent); }
+.notification-sound-preview:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.notification-sound-preview:disabled { opacity: 0.4; cursor: default; }

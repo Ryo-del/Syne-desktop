@@ -8,7 +8,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { isTauri } from "@tauri-apps/api/core";
 import type { NotificationSound } from "../config/settings";
 
-function playNotificationSound(sound: NotificationSound) {
+export function playNotificationSound(sound: NotificationSound) {
   if (sound === "none") return;
   try {
     const AudioContextClass = window.AudioContext;
