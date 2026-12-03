@@ -9,6 +9,7 @@ import { onNativeFileDrop, pickLocalFiles } from "../../lib/desktop";
 import FilesPickerDialog, { type PickedFile } from "../files/FilesPickerDialog";
 import Attachment from "./Attachment";
 import MessageText from "./MessageText";
+import CopyMessage from "./CopyMessage";
 import AttachMenu from "./AttachMenu";
 import { formatDate, formatTime } from "../../lib/format";
 
@@ -252,6 +253,7 @@ export default function ChatArea({
                         {message.text ? <p className="msg-text"><MessageText text={message.text} onError={(error) => onNotify(error, "error")} /></p> : null}
 
                         <div className="msg-meta">
+                            {message.direction === "outgoing" && message.text ? <CopyMessage text={message.text} onNotify={onNotify} /> : null}
                           <span className="msg-time">{formatTime(message.timestamp)}</span>
                         </div>
                       </div>
