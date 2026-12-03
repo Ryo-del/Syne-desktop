@@ -828,6 +828,13 @@ select:focus-visible {
   word-break: break-word;
 }
 
+.msg-text a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
 .msg-time {
   font-size: 0.7rem;
   color: rgba(255, 255, 255, 0.75);

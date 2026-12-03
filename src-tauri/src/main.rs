@@ -36,6 +36,17 @@ fn backend_token(state: tauri::State<'_, BackendState>) -> String {
     state.token.clone()
 }
 
+/// Open chat links in the system browser; never accept local files or other schemes.
+#[tauri::command]
+fn open_chat_url(app: AppHandle, url: String) -> Result<(), String> {
+    let parsed = tauri::Url::parse(&url).map_err(|e| e.to_string())?;
+    if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() {
+        return Err("only HTTP and HTTPS links can be opened".into());
+    }
+    #[allow(deprecated)]
+    app.shell().open(parsed.as_str(), None).map_err(|e| e.to_string())
+}
+
 const OPEN_DIR_NAME: &str = "syne-desktop-open";
 
 /// Папка рабочей области на рабочем столе. Отличается от папки Syne Study («workspace»),
@@ -808,6 +819,7 @@ fn main() {
             backend_token,
             set_app_icon,
             open_temp_dir,
+            open_chat_url,
             open_with_dialog,
             open_downloaded_file,
             get_workspace_dir,

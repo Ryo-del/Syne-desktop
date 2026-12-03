@@ -8,6 +8,7 @@ import { hubChatArchived, hubExport } from "../../lib/api";
 import { onNativeFileDrop, pickLocalFiles } from "../../lib/desktop";
 import FilesPickerDialog, { type PickedFile } from "../files/FilesPickerDialog";
 import Attachment from "./Attachment";
+import MessageText from "./MessageText";
 import AttachMenu from "./AttachMenu";
 import { formatDate, formatTime } from "../../lib/format";
 
@@ -248,7 +249,7 @@ export default function ChatArea({
                             onNotify={onNotify}
                           />
                         ) : null}
-                        {message.text ? <p className="msg-text">{message.text}</p> : null}
+                        {message.text ? <p className="msg-text"><MessageText text={message.text} onError={(error) => onNotify(error, "error")} /></p> : null}
 
                         <div className="msg-meta">
                           <span className="msg-time">{formatTime(message.timestamp)}</span>
