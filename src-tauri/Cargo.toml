@@ -22,7 +22,7 @@ objc2-app-kit = { version = "0.3.2", features = ["NSApplication", "NSImage", "NS
 objc2-foundation = { version = "0.3.2", features = ["NSData"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61", features = ["Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell"] }
 
 [profile.release]
 panic = "abort"

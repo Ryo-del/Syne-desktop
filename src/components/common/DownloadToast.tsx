@@ -26,10 +26,10 @@ export default function DownloadToast() {
     <div className="download-toast-actions">
       <button type="button" className="Btnsend" disabled={opening} onClick={async () => {
         setOpening(true); setError("");
-        try { await invoke("open_downloaded_file", { path: download.path }); }
-        catch (err) { setError(`Не удалось открыть файл: ${String(err)}`); }
+        try { await invoke("open_download_folder", { path: download.path }); }
+        catch (err) { setError(`Не удалось открыть папку: ${String(err)}`); }
         finally { setOpening(false); }
-      }}>{opening ? "Открываем…" : "Открыть"}</button>
+      }}>{opening ? "Открываем…" : "Открыть папку"}</button>
       <button type="button" className="Btnsend" onClick={() => setDownload(null)}>Закрыть</button>
     </div>
     {error && <p role="alert">{error}</p>}

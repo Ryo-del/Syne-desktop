@@ -70,16 +70,17 @@ fn open_temp_dir() -> Result<String, String> {
 /// Показывает системное окно «Открыть с помощью». Открывает только файлы из
 /// нашей временной папки: интерфейс не может использовать команду, чтобы
 /// запустить произвольный файл на компьютере.
-/// Opens a saved attachment only after the user presses Open in its notification.
+/// Opens the saved attachment folder after the user presses Open folder.
 #[tauri::command]
-fn open_downloaded_file(path: String) -> Result<(), String> {
+fn open_download_folder(path: String) -> Result<(), String> {
     let file = PathBuf::from(&path)
         .canonicalize()
         .map_err(|e| format!("file is unavailable: {e}"))?;
     if !file.is_file() {
         return Err("the downloaded file is unavailable".to_string());
     }
-    spawn_open_as(&file)
+    let folder = file.parent().ok_or_else(|| "download folder is unavailable".to_string())?;
+    open_download_directory(folder)
 }
 
 #[tauri::command]
@@ -575,6 +576,52 @@ fn open_workspace(app: AppHandle, vscode: bool) -> Result<(), String> {
         .map_err(|e| format!("cannot open workspace: {e}"))
 }
 
+// Open the containing directory in the system file manager.
+#[cfg(target_os = "windows")]
+fn open_download_directory(file: &Path) -> Result<(), String> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::UI::Shell::ShellExecuteW;
+
+    // canonicalize() produces extended-length paths that Windows Shell does not accept.
+    let raw: Vec<u16> = file.as_os_str().encode_wide().collect();
+    let prefix: Vec<u16> = r"\\?\".encode_utf16().collect();
+    let unc: Vec<u16> = r"\\?\UNC\".encode_utf16().collect();
+    let mut path = if raw.starts_with(&unc) {
+        let mut path: Vec<u16> = r"\\".encode_utf16().collect();
+        path.extend_from_slice(&raw[unc.len()..]);
+        path
+    } else if raw.starts_with(&prefix) {
+        raw[prefix.len()..].to_vec()
+    } else {
+        raw
+    };
+    path.push(0);
+    let verb: Vec<u16> = "open\0".encode_utf16().collect();
+    let result = unsafe {
+        ShellExecuteW(
+            std::ptr::null_mut(), verb.as_ptr(), path.as_ptr(),
+            std::ptr::null(), std::ptr::null(), 1,
+        )
+    } as isize;
+    if result <= 32 {
+        return Err(format!("Windows could not open the folder (ShellExecute error {result})"));
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "windows"))]
+fn open_download_directory(file: &Path) -> Result<(), String> {
+    let program = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
+    let status = std::process::Command::new(program)
+        .arg(file)
+        .status()
+        .map_err(|e| format!("cannot open the file: {e}"))?;
+    if !status.success() {
+        return Err(format!("{program} could not open the file ({status})"));
+    }
+    Ok(())
+}
+
 #[cfg(target_os = "windows")]
 fn spawn_open_as(file: &Path) -> Result<(), String> {
     // Окно «Каким образом вы хотите открыть этот файл?»
@@ -821,7 +868,7 @@ fn main() {
             open_temp_dir,
             open_chat_url,
             open_with_dialog,
-            open_downloaded_file,
+            open_download_folder,
             get_workspace_dir,
             workspace_subdir,
             workspace_create_empty,
