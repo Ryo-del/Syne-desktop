@@ -205,7 +205,7 @@ export default function ChatArea({
 
           <div className="chat-header-right">
             {hubPeer ? (
-              <div className="export-menu-wrap">
+              <div className="export-menu-wrap" hidden>
                 <button className="kebab-btn" onClick={() => setExportOpen(!exportOpen)} title="Выгрузить переписку" aria-label="Выгрузить переписку">
                   ⤓
                 </button>
