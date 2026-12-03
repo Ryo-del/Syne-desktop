@@ -112,4 +112,9 @@ jobs:
           shopt -s nullglob
           files=(src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe)
           if [ ${#files[@]} -eq 0 ]; then echo "no installer found" >&2; exit 1; fi
-          gh release create "$GITHUB_REF_NAME" "${files[@]}" --generate-notes --verify-tag
+          notes="release-notes/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" --notes-file "$notes" --verify-tag
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" --generate-notes --verify-tag
+          fi
