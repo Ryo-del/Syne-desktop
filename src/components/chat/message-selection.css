@@ -1,0 +1,26 @@
+/* Allow native text selection from either side of a message bubble. */
+.msg-bubble:not(.media),
+.msg-text,
+.msg-text * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.msg-text,
+.msg-text * {
+  cursor: text;
+}
+
+.msg-text a { cursor: pointer; }
+
+/* The global accent highlight blends into outgoing bubble backgrounds. */
+.msg-text::selection,
+.msg-text *::selection {
+  background: #b4d5fe;
+  color: #10233f;
+}
+
+.msg-meta {
+  -webkit-user-select: none;
+  user-select: none;
+}
